@@ -168,7 +168,18 @@ export function campaignCards() {
 }
 
 export function drawCampaign(ctx, time, hoverIndex = -1) {
-  ctx.fillStyle = "rgba(24,28,44,0.45)"; ctx.fillRect(0, 0, VIEW.w, VIEW.h);
+  // Deep scrim plus solid title/footer plaques: the campaign text must sit
+  // on its own ground, never raw over the board showing through behind it.
+  ctx.fillStyle = "rgba(24,28,44,0.62)"; ctx.fillRect(0, 0, VIEW.w, VIEW.h);
+  const plaque = (x, y, w, h) => {
+    ctx.fillStyle = "rgba(22,28,48,0.90)";
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, 16); ctx.fill();
+    ctx.strokeStyle = "rgba(242,193,78,0.85)"; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.strokeStyle = "rgba(242,193,78,0.35)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(x + 6, y + 6, w - 12, h - 12, 12); ctx.stroke();
+  };
+  plaque(170, 40, 940, 242);
+  plaque(200, 650, 880, 98);
   text(ctx, "VERDANT VANGUARD", VIEW.w / 2, 118, 64, "#fff3d6", "center", true);
   text(ctx, "Five defenders. Three dawns. Hold the terraces.", VIEW.w / 2, 158, 22, "#ffe0b0", "center");
   text(ctx, "Height stretches a bow · bamboo hides you · the paddy slows a charge · every raider telegraphs its strike",

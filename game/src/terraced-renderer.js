@@ -296,19 +296,39 @@ export function drawBoard(ctx, state, ui, time) {
   ctx.strokeStyle = "rgba(242,193,78,0.5)"; ctx.lineWidth = 2; ctx.stroke();
   for (let y = 0; y < GRID_H; y++) for (let x = 0; x < GRID_W; x++) drawTile(ctx, state, x, y, time);
 
-  const paint = (tiles, fill, stroke) => {
+  // Range overlays must read at a glance over green grass AND blue paddy,
+  // so each kind gets a deep fill, a near-white outline and a centre mark:
+  // a white pip for "can move here", a diamond for "can strike here".
+  const paint = (tiles, fill, stroke, marker) => {
     for (const tile of tiles) {
       const lift = elevationAt(state, tile.x, tile.y) * 7;
+      const px = VIEW.ox + tile.x * t, py = VIEW.oy + tile.y * t - lift;
       ctx.fillStyle = fill;
       ctx.beginPath();
-      ctx.roundRect(VIEW.ox + tile.x * t + 3, VIEW.oy + tile.y * t + 3 - lift, t - 6, t - 6, 8);
+      ctx.roundRect(px + 2, py + 2, t - 4, t - 4, 8);
       ctx.fill();
-      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+      ctx.strokeStyle = stroke; ctx.lineWidth = 3; ctx.stroke();
+      ctx.strokeStyle = "rgba(18,32,54,0.55)"; ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(px + 5.5, py + 5.5, t - 11, t - 11, 6);
+      ctx.stroke();
+      const cx = px + t / 2, cy = py + t / 2;
+      if (marker === "pip") {
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(cx, cy, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#0b4fa8"; ctx.lineWidth = 2.4; ctx.stroke();
+      } else if (marker === "diamond") {
+        ctx.fillStyle = "#fff1e8";
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 8); ctx.lineTo(cx + 6.5, cy); ctx.lineTo(cx, cy + 8); ctx.lineTo(cx - 6.5, cy);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#8e1f16"; ctx.lineWidth = 2.2; ctx.stroke();
+      }
     }
   };
-  if (ui.moveTiles) paint(ui.moveTiles, "rgba(64,156,255,0.40)", "rgba(160,210,255,0.85)");
-  if (ui.attackTiles) paint(ui.attackTiles, "rgba(230,60,50,0.17)", "rgba(255,150,130,0.8)");
-  if (ui.abilityTiles) paint(ui.abilityTiles, "rgba(160,90,255,0.46)", "rgba(215,180,255,0.9)");
+  if (ui.moveTiles) paint(ui.moveTiles, "rgba(26,110,255,0.52)", "rgba(225,242,255,0.98)", "pip");
+  if (ui.attackTiles) paint(ui.attackTiles, "rgba(230,45,35,0.42)", "rgba(255,205,190,0.98)", "diamond");
+  if (ui.abilityTiles) paint(ui.abilityTiles, "rgba(150,80,255,0.55)", "rgba(235,220,255,0.98)", "diamond");
   if (ui.path && ui.path.length > 1) {
     ctx.strokeStyle = "rgba(255,240,190,0.95)"; ctx.lineWidth = 4; ctx.lineCap = "round";
     ctx.setLineDash([1, 9]); ctx.beginPath();
