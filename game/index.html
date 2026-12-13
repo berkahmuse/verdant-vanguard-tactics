@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verdant Vanguard — tactics of the dawn terraces</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #232946; min-height: 100vh; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas {
+    width: min(1280px, 100vw);
+    height: auto;
+    aspect-ratio: 1280 / 800;
+    display: block;
+    box-shadow: 0 18px 60px rgba(0,0,0,0.55);
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<canvas id="game" width="1280" height="800" aria-label="Verdant Vanguard turn-based tactics game"></canvas>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
